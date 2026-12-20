@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Events - EventSync{% endblock %}
+{% block content %}
+<header class="page-header"><div><div class="eyebrow">Event management</div><h1>Events</h1></div><a class="button primary" href="{{ url_for('organizer.event_create') }}"><i data-lucide="plus"></i>Create event</a></header>
+<section class="card-grid">{% for event in events %}<a class="event-card" href="{{ url_for('organizer.event_detail', event_id=event.id) }}"><div class="event-date"><b>{{ event.starts_at.strftime('%d') }}</b><span>{{ event.starts_at.strftime('%b') }}</span></div><div><span class="status {{ event.status }}">{{ event.status }}</span><h2>{{ event.title }}</h2><p><i data-lucide="map-pin"></i>{{ event.venue }}</p></div><i data-lucide="chevron-right"></i></a>{% else %}<p class="empty panel">No events created yet.</p>{% endfor %}</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}QR Check-In - EventSync{% endblock %}
+{% block content %}
+<header class="page-header"><div><div class="eyebrow">Volunteer workspace</div><h1>QR Check-In Desk</h1></div><span class="connection live"><b></b><em>Live</em></span></header>
+<section class="checker-grid">
+  <article class="panel scanner-panel">
+    <div class="panel-head"><div><span>QR verification</span><h2>Scan participant</h2></div></div>
+    <label class="camera-picker">Camera<select id="camera-select"><option value="">Default camera</option></select></label>
+    <div class="scanner-actions">
+      <button class="button ghost" id="start-camera" type="button"><i data-lucide="camera"></i>Start Camera</button>
+      <button class="button ghost" id="stop-camera" type="button" disabled><i data-lucide="camera-off"></i>Stop Camera</button>
+    </div>
+    <div id="qr-reader"></div>
+    <div class="scanner-frame" id="scanner-frame"><i data-lucide="scan-line"></i><span>Camera ready</span></div>
+    <div id="scan-result" class="scan-result" aria-live="polite"></div>
+  </article>
+  <aside class="panel manual-panel">
+    <div class="panel-head"><div><span>Fallback</span><h2>Paste QR Token</h2></div></div>
+    <form id="manual-checkin" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Event<select name="event_id" id="event_id" required><option value="">Select event</option>{% for event in events %}<option value="{{ event.id }}">{{ event.title }}</option>{% endfor %}</select></label>
+      <label>Session<select name="session_id" id="session_id" required disabled><option value="">Select an event first</option>{% for session in sessions %}<option value="{{ session.id }}" data-event-id="{{ session.event_id }}" hidden>{{ session.event.title }} - {{ session.name }} ({{ session.checkins|selectattr('status','equalto','accepted')|list|length }}/{{ session.capacity }})</option>{% endfor %}</select></label>
+      <label>QR token<input name="token" id="manual-token" autocomplete="off" required></label>
+      <button class="button primary" type="submit"><i data-lucide="shield-check"></i>Verify QR Ticket</button>
+    </form>
+  </aside>
+</section>
+<section class="panel"><div class="panel-head"><div><span>Recent activity</span><h2>Latest check-ins</h2></div></div><div class="activity-list" id="recent-checkins">{% for item in recent %}<div><span class="activity-icon"><i data-lucide="check"></i></span><div><b>{{ item.participant.user.name }}</b><small>{{ item.session.name }}</small></div><time>{{ item.checked_at.strftime('%H:%M') }}</time></div>{% else %}<p class="empty">No accepted check-ins yet.</p>{% endfor %}</div></section>
+{% endblock %}
+{% block scripts %}<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>{% endblock %}

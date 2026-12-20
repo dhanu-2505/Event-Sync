@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My QR Tickets - EventSync{% endblock %}
+{% block content %}
+<header class="page-header"><div><div class="eyebrow">Participant</div><h1>My QR Tickets</h1></div></header>
+<section class="card-grid">
+{% for registration in registrations %}
+  <article class="ticket-card">
+    <div class="ticket-top"><span class="brand"><span class="brand-mark">ES</span>EventSync</span><span class="ticket-status">Registered</span></div>
+    <div class="ticket-qr">
+      <img src="{{ url_for('participant.ticket_qr_for_registration', registration_id=registration.id) }}" alt="QR ticket for {{ registration.session.name }}" width="220" height="220">
+    </div>
+    <div class="ticket-person">
+      <span>{{ participant.user.name }}</span>
+      <h2>{{ participant.participant_code }}</h2>
+      <small>{{ registration.session.event.title }}</small>
+      <small>{{ registration.session.name }}</small>
+      <small>{{ registration.session.event.venue }}</small>
+      <small>{{ registration.session.starts_at.strftime('%d %b %Y, %H:%M') }}–{{ registration.session.ends_at.strftime('%H:%M') }}</small>
+      <form method="post" action="{{ url_for('participant.refresh_ticket', registration_id=registration.id) }}" style="margin-top:12px">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button ghost" type="submit">Refresh Ticket</button>
+      </form>
+    </div>
+  </article>
+{% else %}<p class="empty">No active registered session tickets.</p>{% endfor %}
+</section>
+{% endblock %}

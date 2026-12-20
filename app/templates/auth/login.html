@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set role_key = requested_role or 'participant' %}
+{% if role_key == 'checker' %}
+  {% set role_title = 'Volunteer Checker Login' %}
+  {% set role_description = 'Scan participant QR tickets and verify workshop attendance.' %}
+  {% set role_icon = 'shield-check' %}
+{% elif role_key == 'organizer' %}
+  {% set role_title = 'Event Organizer Login' %}
+  {% set role_description = 'Manage events, sessions, participants and live attendance.' %}
+  {% set role_icon = 'shield-check' %}
+{% else %}
+  {% set role_title = 'Participant Login' %}
+  {% set role_description = 'Register for workshops and access your secure QR tickets.' %}
+  {% set role_icon = 'user' %}
+{% endif %}
+{% block title %}{{ role_title }} - EventSync{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-card role-auth role-auth-{{ role_key }} reveal">
+    <a class="brand" href="/"><span class="brand-mark">ES</span><span>EventSync</span></a>
+    <div class="role-auth-icon"><i data-lucide="{{ role_icon }}"></i></div>
+    <div class="eyebrow">{{ role_key|capitalize }} workspace</div>
+    <h1>{{ role_title }}</h1>
+    <p>{{ role_description }}</p>
+    <form method="post" class="form-stack" autocomplete="on">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="role" value="{{ role_key }}">
+      <label>Email
+        <input type="email" name="email" required autocomplete="email" placeholder="name@example.com">
+      </label>
+      <label>Password
+        <span class="password-field">
+          <input id="login-password" type="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+          <button class="password-toggle" type="button" aria-label="Show password" aria-controls="login-password">
+            <i data-lucide="eye"></i>
+          </button>
+        </span>
+      </label>
+      <label class="remember-row">
+        <input type="checkbox" name="remember">
+        <span>Remember me</span>
+      </label>
+      <button class="button primary" type="submit">
+        {% if role_key == 'checker' %}Login as Checker{% elif role_key == 'organizer' %}Login as Organizer{% else %}Login as Participant{% endif %}
+        <i data-lucide="arrow-right"></i>
+      </button>
+    </form>
+    <div class="auth-links">
+      <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+      <a href="/#roles">Back to role selection</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

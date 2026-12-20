@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Published Events - EventSync{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><div class="eyebrow">Participant</div><h1>Published workshops</h1></div>
+</header>
+<section class="card-grid">
+  {% for event in events %}
+  {% set ns = namespace(registered=0, remaining=0) %}
+  {% for session in event.sessions %}
+    {% set session_registered = session.registrations|selectattr('status','equalto','registered')|list|length %}
+    {% set ns.registered = ns.registered + session_registered %}
+    {% set ns.remaining = ns.remaining + (session.capacity - session_registered) %}
+  {% endfor %}
+  <a class="event-card" href="{{ url_for('participant.event_detail', event_id=event.id) }}">
+    <div class="event-date"><b>{{ event.starts_at.strftime('%d') }}</b><span>{{ event.starts_at.strftime('%b') }}</span></div>
+    <div>
+      <span class="status published">published</span>
+      <h2>{{ event.title }}</h2>
+      <p>{{ event.description or 'No description provided.' }}</p>
+      <p><i data-lucide="map-pin"></i>{{ event.venue }}</p>
+      <p>{{ event.starts_at.strftime('%d %b %Y, %I:%M %p') }} – {{ event.ends_at.strftime('%I:%M %p') }}</p>
+      <p>Capacity {{ event.capacity }} · {{ ns.remaining }} available seat(s)</p>
+    </div>
+    <i data-lucide="chevron-right"></i>
+  </a>
+  {% else %}
+  <p class="empty">No published events are available yet.</p>
+  {% endfor %}
+</section>
+{% endblock %}

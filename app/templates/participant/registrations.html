@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Registrations - EventSync{% endblock %}
+{% block content %}
+<header class="page-header"><div><div class="eyebrow">Participant</div><h1>My Registrations</h1></div></header>
+<section class="panel">
+  <div class="participant-session-list">
+  {% for registration in registrations %}
+    {% set checkin = registration.participant.checkins|selectattr('session_id','equalto',registration.session_id)|selectattr('status','equalto','accepted')|list|first %}
+    <div class="participant-session-row">
+      <div class="participant-session-copy">
+        <b>{{ registration.session.event.title }}</b>
+        <span class="participant-session-event">{{ registration.session.name }}</span>
+        <small>Registered {{ registration.created_at.strftime('%d %b %Y, %H:%M') }}</small>
+        <small>{{ registration.session.event.venue }} · {{ registration.session.starts_at.strftime('%d %b %Y, %H:%M') }}–{{ registration.session.ends_at.strftime('%H:%M') }}</small>
+      </div>
+      <div>
+        <span class="status {{ registration.status }}">{{ registration.status }}</span>
+        <span class="status {{ 'registered' if checkin else 'draft' }}">{{ 'Checked in' if checkin else 'Not checked in' }}</span>
+        {% if registration.status == 'registered' %}
+        <a class="button ghost" href="{{ url_for('participant.tickets') }}">View Ticket</a>
+        {% if registration.session.status == 'open' and registration.session.starts_at > now %}
+        <form method="post" action="{{ url_for('participant.cancel_registration', registration_id=registration.id) }}" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button ghost" type="submit">Cancel</button>
+        </form>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  {% else %}<p class="empty">You have no registrations.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

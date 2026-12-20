@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Participants - EventSync{% endblock %}
+{% block content %}
+<header class="page-header"><div><div class="eyebrow">Participant management</div><h1>Participants</h1></div></header>
+<section class="panel"><form class="search-row" method="get"><i data-lucide="search"></i><input name="q" value="{{ request.args.get('q','') }}" placeholder="Search name or participant code"><button class="button ghost" type="submit">Search</button></form><div class="data-table"><table><thead><tr><th>Participant</th><th>Code</th><th>Organization</th><th>Registered</th></tr></thead><tbody>{% for participant in participants %}<tr><td><b>{{ participant.user.name }}</b><small>{{ participant.user.email }}</small></td><td><code>{{ participant.participant_code }}</code></td><td>{{ participant.organization or '—' }}</td><td>{{ participant.created_at.strftime('%d %b %Y') }}</td></tr>{% else %}<tr><td colspan="4" class="empty">No participants found.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

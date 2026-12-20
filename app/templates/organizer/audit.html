@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Audit history - EventSync{% endblock %}
+{% block content %}
+<header class="page-header"><div><div class="eyebrow">Security and history</div><h1>Audit log</h1></div></header>
+<section class="panel">
+  <form class="search-row" method="get">
+    <input name="action" value="{{ action }}" placeholder="Filter by action">
+    <button class="button ghost" type="submit">Filter</button>
+  </form>
+  <div class="data-table">
+    <table>
+      <thead><tr><th>Time</th><th>Action</th><th>Actor</th><th>Entity</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for entry in entries %}
+      <tr>
+        <td>{{ entry.created_at.strftime('%d %b %Y %H:%M:%S') }}</td>
+        <td><code>{{ entry.action }}</code></td>
+        <td>{{ entry.actor_id or 'System' }}</td>
+        <td>{{ entry.entity_type }} #{{ entry.entity_id or '-' }}</td>
+        <td><small>{{ entry.details or '{}' }}</small></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No audit entries found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
