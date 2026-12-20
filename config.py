@@ -6,15 +6,24 @@ load_dotenv()
 
 class Config:
     ENVIRONMENT = os.getenv("FLASK_ENV", "development").lower()
-    IS_PRODUCTION = ENVIRONMENT == "production" or bool(os.getenv("RAILWAY_ENVIRONMENT"))
+    IS_PRODUCTION = (
+        ENVIRONMENT == "production"
+        or bool(os.getenv("RAILWAY_ENVIRONMENT"))
+        or bool(os.getenv("RENDER"))
+    )
     SECRET_KEY = os.getenv("SECRET_KEY", "development-only-change-me")
     TIMEZONE = "Asia/Kolkata"
     ORGANIZER_SETUP_TOKEN = os.getenv("ORGANIZER_SETUP_TOKEN", "")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     WTF_CSRF_ENABLED = True
     SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SAMESITE = "Lax"
-    SESSION_COOKIE_SECURE = os.getenv("FLASK_ENV") == "production"
+    SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
+    SESSION_COOKIE_SECURE = IS_PRODUCTION
+    CORS_ALLOWED_ORIGINS = [
+        origin.strip()
+        for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+        if origin.strip()
+    ]
     APP_BASE_URL = os.getenv("APP_BASE_URL", "http://127.0.0.1:5000")
 
     raw_url = (

@@ -22,6 +22,14 @@ def create_app(config_object=None):
     login_manager.init_app(app)
     csrf.init_app(app)
 
+    if app.config.get("CORS_ALLOWED_ORIGINS"):
+        from flask_cors import CORS
+        CORS(
+            app,
+            resources={r"/api/*": {"origins": app.config["CORS_ALLOWED_ORIGINS"]}},
+            supports_credentials=True,
+        )
+
     from app import models
     from app.routes.auth import auth_bp
     from app.routes.public import public_bp

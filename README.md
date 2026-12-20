@@ -105,6 +105,34 @@ python scripts/migrate_xampp_to_railway.py --execute
 
 The script preserves IDs where destination IDs are unused, skips existing destination IDs, migrates in foreign-key dependency order, and copies only unexpired, unrevoked QR token records. It does not print passwords, password hashes, or secrets.
 
+## Render deployment
+
+This repository is a server-rendered Flask application. It does not contain React, Vite, TypeScript, or a separate frontend directory, so Vercel is not required and Render should host the complete Flask application.
+
+Render configuration:
+
+```text
+Build command: pip install -r requirements.txt
+Start command: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+Health check: /health
+Database health check: /health/database
+```
+
+Required Render environment variables:
+
+- `FLASK_ENV=production`
+- `SECRET_KEY`
+- `DATABASE_URL`
+- `APP_BASE_URL=https://your-eventsync.onrender.com`
+
+Optional:
+
+- `CORS_ALLOWED_ORIGINS=https://your-vercel-domain.vercel.app`
+- `SESSION_COOKIE_SAMESITE=Lax`
+- `ORGANIZER_SETUP_TOKEN`
+
+Deploy by selecting the GitHub repository and using `render.yaml`, or configure the web service manually with the commands above. The existing Jinja templates, static CSS, JavaScript, QR scanner, and Flask sessions are served directly by Render; a separate Vercel frontend would require an architecture change and is not needed for deployment.
+
 ## Main routes
 
 - `/` public landing
