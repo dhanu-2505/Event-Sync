@@ -13,7 +13,7 @@ def create_app(config_object=None):
         if app.config.get("SECRET_KEY") == "development-only-change-me":
             raise RuntimeError("SECRET_KEY is required in production")
         if not app.config.get("SQLALCHEMY_DATABASE_URI"):
-            raise RuntimeError("DATABASE_URL is required in production")
+            raise RuntimeError("DATABASE_URL or Railway MySQL variables are required in production")
         from werkzeug.middleware.proxy_fix import ProxyFix
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 

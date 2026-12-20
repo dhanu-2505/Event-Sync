@@ -87,6 +87,24 @@ web: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
 
 Run `flask --app run.py db upgrade` once per deployment/release. Seed only a new production database explicitly.
 
+## Safe XAMPP-to-Railway data migration
+
+The data migration script is dry-run by default and never runs automatically.
+
+```powershell
+$env:SOURCE_DATABASE_URL="mysql+pymysql://root:@127.0.0.1:3306/eventsync_db"
+$env:DESTINATION_DATABASE_URL="mysql+pymysql://USER:PASSWORD@HOST:PORT/DATABASE"
+python scripts/migrate_xampp_to_railway.py
+```
+
+Only after reviewing the dry-run report, and with explicit approval, execute:
+
+```powershell
+python scripts/migrate_xampp_to_railway.py --execute
+```
+
+The script preserves IDs where destination IDs are unused, skips existing destination IDs, migrates in foreign-key dependency order, and copies only unexpired, unrevoked QR token records. It does not print passwords, password hashes, or secrets.
+
 ## Main routes
 
 - `/` public landing
