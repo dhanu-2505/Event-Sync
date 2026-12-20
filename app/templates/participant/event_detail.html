@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} - EventSync{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><div class="eyebrow">Published workshop</div><h1>{{ event.title }}</h1><p>{{ event.venue }}</p></div>
+  <a class="button ghost" href="{{ url_for('participant.events') }}">All events</a>
+</header>
+<section class="panel">
+  <div class="panel-head"><div><span>Event details</span><h2>{{ event.title }}</h2></div></div>
+  <p>{{ event.description or 'No description provided.' }}</p>
+  <p><strong>{{ event.starts_at.strftime('%d %b %Y, %I:%M %p') }}</strong> – <strong>{{ event.ends_at.strftime('%I:%M %p') }}</strong></p>
+</section>
+<section class="panel" style="margin-top:14px">
+  <div class="panel-head"><div><span>Choose a session</span><h2>Available sessions</h2></div></div>
+  <div class="session-list">
+  {% for session in event.sessions|sort(attribute='starts_at') %}
+    {% set accepted = session.checkins|selectattr('status','equalto','accepted')|list|length %}
+    {% set registered = session.registrations|selectattr('status','equalto','registered')|list|length %}
+    {% set remaining = session.capacity - registered %}
+    <div class="participant-session-row">
+      <div class="participant-session-copy">
+        <b>{{ session.name }}</b>
+        <small>{{ session.starts_at.strftime('%d %b %Y, %I:%M %p') }} – {{ session.ends_at.strftime('%I:%M %p') }}</small>
+        <small>Capacity {{ session.capacity }} · {{ remaining }} seat(s) remaining</small>
+      </div>
+      {% if session.id in registrations %}
+        <span class="status registered">Registered</span>
+      {% elif session.status == 'open' and remaining > 0 %}
+        <form method="post" action="{{ url_for('participant.register_session', event_id=event.id, session_id=session.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button primary" type="submit">Register</button>
+        </form>
+      {% elif remaining <= 0 %}
+        <span class="status cancelled">Full</span>
+      {% else %}
+        <span class="status draft">Unavailable</span>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="empty">No sessions have been published for this event.</p>
+  {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ session.name }} - EventSync{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><div class="eyebrow">Session management</div><h1>Edit session</h1><p>{{ event.title }}</p></div>
+  <a class="button ghost" href="{{ url_for('organizer.event_detail', event_id=event.id) }}">Back</a>
+</header>
+<section class="panel form-panel">
+  <form method="post" class="form-grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name<input name="name" value="{{ session.name }}" required></label>
+    <label>Capacity<input type="number" min="1" name="capacity" value="{{ session.capacity }}" required></label>
+    <label>Starts at<input type="datetime-local" name="starts_at" value="{{ session.starts_at.strftime('%Y-%m-%dT%H:%M') }}" required></label>
+    <label>Ends at<input type="datetime-local" name="ends_at" value="{{ session.ends_at.strftime('%Y-%m-%dT%H:%M') }}" required></label>
+    <label>Check-in opens<input type="datetime-local" name="checkin_opens_at" value="{{ session.checkin_opens_at.strftime('%Y-%m-%dT%H:%M') if session.checkin_opens_at else '' }}"></label>
+    <label>Check-in closes<input type="datetime-local" name="checkin_closes_at" value="{{ session.checkin_closes_at.strftime('%Y-%m-%dT%H:%M') if session.checkin_closes_at else '' }}"></label>
+    <label>Status<select name="status">
+      {% for value in ['draft','open','closed','cancelled'] %}
+      <option value="{{ value }}" {% if session.status == value %}selected{% endif %}>{{ value|capitalize }}</option>
+      {% endfor %}
+    </select></label>
+    <button class="button primary" type="submit">Save session</button>
+  </form>
+</section>
+{% endblock %}

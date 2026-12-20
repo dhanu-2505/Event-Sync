@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% block title %}Organizer Dashboard - EventSync{% endblock %}
+{% block content %}
+<header class="page-header"><div><div class="eyebrow">Operations center</div><h1>Good to see you, {{ current_user.name }}</h1></div><a class="button primary" href="{{ url_for('organizer.event_create') }}"><i data-lucide="plus"></i>Create event</a></header>
+<section class="metric-grid">
+  <article class="metric-card"><span>Events</span><strong data-count="{{ events|length }}">0</strong><small>managed</small></article>
+  <article class="metric-card"><span>Registered</span><strong data-count="{{ registrations }}">0</strong><small>participants</small></article>
+  <article class="metric-card"><span>Check-ins</span><strong data-count="{{ accepted }}">0</strong><small>accepted</small></article>
+  <article class="metric-card"><span>Seats remaining</span><strong data-count="{{ remaining }}">0</strong><small>live capacity</small></article>
+</section>
+<section class="dashboard-grid">
+  <article class="panel live-panel"><div class="panel-head"><div><span>Attendance</span><h2>Live overview</h2></div><span class="connection live"><b></b><em>Live</em></span></div><div class="attendance-ring" style="--percent:{{ attendance_round }}"><strong>{{ attendance_round }}%</strong><span>attendance</span></div></article>
+  <article class="panel"><div class="panel-head"><div><span>Sessions</span><h2>Capacity</h2></div></div><div class="session-list">{% for session in sessions %}{% set accepted_count = session.checkins|selectattr('status','equalto','accepted')|list|length %}  <div class="session-row"><div><b>{{ session.name }}</b><small>{{ session.status|capitalize }}</small></div><div class="progress"><i style="width:{{ (accepted_count/session.capacity*100)|round|int }}%"></i></div><strong data-live-session="{{ session.id }}">{{ accepted_count }}/{{ session.capacity }}</strong></div>{% else %}<p class="empty">No sessions yet.</p>{% endfor %}</div></article>
+</section>
+<section class="panel"><div class="panel-head"><div><span>Activity</span><h2>Latest check-ins</h2></div><span class="last-updated">Updated just now</span></div><div class="activity-list">{% for item in recent %}<div><span class="activity-icon"><i data-lucide="scan-line"></i></span><div><b>{{ item.participant.user.name }}</b><small>{{ item.session.name }}</small></div><time>{{ item.checked_at.strftime('%H:%M') }}</time></div>{% else %}<p class="empty">No accepted check-ins yet.</p>{% endfor %}</div></section>
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-head"><div><span>Team</span><h2>Create privileged account</h2></div></div>
+    <form method="post" action="{{ url_for('organizer.account_create') }}" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Account role<select name="role"><option value="checker">Volunteer Checker</option><option value="organizer">Event Organizer</option></select></label>
+      <label>Full name<input name="name" required></label>
+      <label>Email<input type="email" name="email" required></label>
+      <label>Password<input type="password" name="password" minlength="8" required></label>
+      <label>Confirm password<input type="password" name="confirm_password" minlength="8" required></label>
+      <button class="button primary" type="submit">Create Account</button>
+    </form>
+  </article>
+  <article class="panel">
+    <div class="panel-head"><div><span>Authorization</span><h2>Privileged accounts</h2></div></div>
+    <div class="participant-session-list">
+      {% for account in checkers %}<div class="participant-session-row"><div><b>{{ account.name }}</b><small>{{ account.email }}</small></div><span class="status registered">Checker</span></div>{% endfor %}
+      {% for account in organizers %}<div class="participant-session-row"><div><b>{{ account.name }}</b><small>{{ account.email }}</small></div><span class="status published">Organizer</span></div>{% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

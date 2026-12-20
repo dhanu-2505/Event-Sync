@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set role_key = requested_role or 'participant' %}
+{% block title %}Create {{ role_key|capitalize }} Account - EventSync{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-card role-auth role-auth-{{ role_key }} reveal">
+    <a class="brand" href="/"><span class="brand-mark">ES</span><span>EventSync</span></a>
+    <div class="eyebrow">Secure account creation</div>
+    <h1>Create {{ role_key|capitalize }} Account</h1>
+    <p>{% if role_key == 'participant' %}Join EventSync and register for workshops.{% elif role_key == 'checker' %}Create an authorized volunteer checker account.{% else %}Create an authorized event organizer account.{% endif %}</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if role_key == 'organizer' and not current_user.is_authenticated %}
+      <label>Authorized setup token
+        <input type="password" name="setup_token" required autocomplete="off">
+      </label>
+      {% endif %}
+      <label>Full name<input name="name" required autocomplete="name"></label>
+      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      <label>Password<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+      <label>Confirm password<input type="password" name="confirm_password" minlength="8" required autocomplete="new-password"></label>
+      <button class="button primary" type="submit">Create {{ role_key|capitalize }} Account <i data-lucide="arrow-right"></i></button>
+    </form>
+    <div class="auth-links">
+      {% if role_key == 'checker' %}
+      <a href="{{ url_for('auth.checker_login') }}">Already have an account?</a>
+      {% elif role_key == 'organizer' %}
+      <a href="{{ url_for('auth.organizer_login') }}">Already have an account?</a>
+      {% else %}
+      <a href="{{ url_for('auth.participant_login') }}">Already have an account?</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}EventSync - Live Workshop Check-In{% endblock %}
+{% block content %}
+<nav class="topnav">
+  <a class="brand" href="/"><span class="brand-mark">ES</span><span>EventSync</span></a>
+  <div class="nav-actions">
+    <button class="theme-toggle" type="button" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
+    <a class="button ghost" href="{{ url_for('auth.participant_login') }}">Participant</a>
+    <a class="button ghost" href="{{ url_for('auth.checker_login') }}">Checker</a>
+    <a class="button ghost" href="{{ url_for('auth.organizer_login') }}">Organizer</a>
+    <a class="button primary" href="{{ url_for('auth.register') }}">Register</a>
+  </div>
+</nav>
+<section class="hero">
+  <div class="hero-copy reveal">
+    <div class="eyebrow"><span class="pulse"></span> Live event intelligence</div>
+    <h1>Every Check-In.<br><span>Every Moment.</span><br>In Sync.</h1>
+    <p>Registration, secure QR verification, attendance, and analytics in one beautifully connected workspace.</p>
+    <div class="hero-actions">
+      <a class="button primary large" href="{{ url_for('auth.register') }}">Launch EventSync <i data-lucide="arrow-right"></i></a>
+      <a class="button ghost large" href="#how">See how it works</a>
+    </div>
+  </div>
+  <div class="hero-visual reveal">
+    <div class="glass-panel live-card">
+      <div class="live-header"><div><span class="live-dot"></span> Live attendance</div><span>Session 04</span></div>
+      <div class="counter"><span data-count="284">0</span><small>checked in</small></div>
+      <div class="chart-bars" aria-hidden="true">{% for height in [36,48,42,64,58,76,68,88,80,94] %}<i style="height:{{ height }}%"></i>{% endfor %}</div>
+      <div class="live-footer"><span><b>92%</b> capacity</span><span><b>+18</b> this hour</span></div>
+    </div>
+  </div>
+</section>
+<section class="stats reveal">
+  <div><strong>3.2s</strong><span>average check-in</span></div>
+  <div><strong>99.9%</strong><span>verified accuracy</span></div>
+  <div><strong>Zero</strong><span>duplicate entries</span></div>
+  <div><strong>Live</strong><span>attendance sync</span></div>
+</section>
+<section class="feature-section" id="how">
+  <div class="section-heading reveal"><div class="eyebrow">Built for live rooms</div><h2>Control every moment.</h2></div>
+  <div class="feature-grid">
+    <article class="feature-card reveal"><i data-lucide="qr-code"></i><h3>Instant QR check-in</h3><p>Cryptographically secure tickets verified in real time.</p></article>
+    <article class="feature-card reveal"><i data-lucide="radio"></i><h3>Live operations</h3><p>Capacity and attendance remain synchronized across every browser.</p></article>
+    <article class="feature-card reveal"><i data-lucide="shield-check"></i><h3>Enterprise security</h3><p>Role controls, audit trails, CSRF protection and secure sessions.</p></article>
+  </div>
+</section>
+<section class="role-entry feature-section" id="roles">
+  <div class="section-heading reveal"><div class="eyebrow">Choose your workspace</div><h2>Enter as your role.</h2></div>
+  <div class="role-card-grid">
+    <a class="role-login-card participant-card reveal" href="{{ url_for('auth.participant_login') }}">
+      <div class="role-login-icon"><i data-lucide="user"></i></div>
+      <span class="role-login-label">Participant</span>
+      <h3>PARTICIPANT LOGIN</h3>
+      <p>Register for workshops and access your secure QR tickets.</p>
+      <span class="role-login-button">Login as Participant <i data-lucide="arrow-right"></i></span>
+    </a>
+    <a class="role-login-card checker-card reveal" href="{{ url_for('auth.checker_login') }}">
+      <div class="role-login-icon"><i data-lucide="qr-code"></i></div>
+      <span class="role-login-label">Volunteer Checker</span>
+      <h3>VOLUNTEER CHECKER LOGIN</h3>
+      <p>Scan participant QR tickets and verify workshop attendance.</p>
+      <span class="role-login-button">Login as Checker <i data-lucide="arrow-right"></i></span>
+    </a>
+    <a class="role-login-card organizer-card reveal" href="{{ url_for('auth.organizer_login') }}">
+      <div class="role-login-icon"><i data-lucide="shield-check"></i></div>
+      <span class="role-login-label">Event Organizer</span>
+      <h3>EVENT ORGANIZER LOGIN</h3>
+      <p>Manage events, sessions, participants and live attendance.</p>
+      <span class="role-login-button">Login as Organizer <i data-lucide="arrow-right"></i></span>
+    </a>
+  </div>
+</section>
+<footer><span class="brand"><span class="brand-mark">ES</span>EventSync</span><span>Premium live event operations</span></footer>
+{% endblock %}

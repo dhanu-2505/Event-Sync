@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Participant Dashboard - EventSync{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><div class="eyebrow">Participant portal</div><h1>Welcome, {{ participant.user.name }}</h1><p>{{ participant.participant_code }}</p></div>
+  <a class="button primary" href="{{ url_for('participant.events') }}"><i data-lucide="calendar-days"></i>Browse Events</a>
+</header>
+<section class="metric-grid">
+  <article class="metric-card"><span>Registered Events</span><strong data-count="{{ total_events }}">0</strong><small>active events</small></article>
+  <article class="metric-card"><span>Upcoming Workshops</span><strong data-count="{{ upcoming_count }}">0</strong><small>scheduled</small></article>
+  <article class="metric-card"><span>Completed Sessions</span><strong data-count="{{ completed_count }}">0</strong><small>finished</small></article>
+  <article class="metric-card"><span>Attended Sessions</span><strong data-count="{{ attended_count }}">0</strong><small>accepted check-ins</small></article>
+</section>
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-head"><div><span>My schedule</span><h2>Recent registrations</h2></div><a href="{{ url_for('participant.registrations') }}">View all</a></div>
+    <div class="participant-session-list">
+      {% for registration in recent_activity %}
+      <div class="participant-session-row">
+        <div class="participant-session-copy">
+          <b>{{ registration.session.name }}</b>
+          <span class="participant-session-event">{{ registration.session.event.title }}</span>
+          <small>{{ registration.session.starts_at.strftime('%d %b %Y, %H:%M') }} · {{ registration.session.event.venue }}</small>
+        </div>
+        <span class="status {{ registration.status }}">{{ registration.status }}</span>
+      </div>
+      {% else %}<p class="empty">No sessions registered yet.</p>{% endfor %}
+    </div>
+  </article>
+  <article class="panel">
+    <div class="panel-head"><div><span>Recent activity</span><h2>Activity feed</h2></div></div>
+    <div class="activity-list">
+      {% for registration in recent_activity %}
+      <div><span class="activity-icon"><i data-lucide="key-round"></i></span><div><b>{{ registration.session.name }}</b><small>Registration {{ registration.status }}</small></div><time>{{ registration.created_at.strftime('%d %b') }}</time></div>
+      {% else %}<p class="empty">No recent activity.</p>{% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
